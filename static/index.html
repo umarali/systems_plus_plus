@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Planning Tool</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/index.css" />
+</head>
+
+<body>
+
+    <div id="toast" class="toast">
+        <span id="toast-message"></span>
+    </div>
+
+    <div id="initial-loader" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50">
+        <div class="loader"></div>
+    </div>
+
+    <div id="auth-page" class="min-h-screen flex items-center justify-center px-4">
+        <div class="max-w-md w-full">
+            <div class="text-center mb-10">
+                <h1 class="text-4xl font-bold mb-2">Strategic Planning Tool</h1>
+                <p class="text-secondary">Data-driven strategy development framework</p>
+            </div>
+
+            <div class="bg-secondary rounded-lg shadow-lg p-6">
+                <div class="flex mb-6">
+                    <button id="login-tab"
+                        class="flex-1 py-2 text-center border-b-2 border-accent font-medium">Login</button>
+                    <button id="register-tab"
+                        class="flex-1 py-2 text-center border-b-2 border-transparent text-secondary font-medium">Register</button>
+                </div>
+
+                <form id="login-form" class="fade-in">
+                    <div class="mb-4">
+                        <label for="login-username" class="block mb-2 text-sm font-medium">Username</label>
+                        <input type="text" id="login-username" class="form-input" placeholder="Enter your username"
+                            required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="login-password" class="block mb-2 text-sm font-medium">Password</label>
+                        <input type="password" id="login-password" class="form-input" placeholder="Enter your password"
+                            required>
+                    </div>
+                    <button type="submit" class="w-full btn-primary py-2 px-4 rounded-md font-medium">
+                        Login
+                    </button>
+                </form>
+
+                <form id="register-form" class="hidden fade-in">
+                    <div class="mb-4">
+                        <label for="register-username" class="block mb-2 text-sm font-medium">Username</label>
+                        <input type="text" id="register-username" class="form-input" placeholder="Choose a username"
+                            required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="register-password" class="block mb-2 text-sm font-medium">Password</label>
+                        <input type="password" id="register-password" class="form-input" placeholder="Choose a password"
+                            required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="register-confirm-password" class="block mb-2 text-sm font-medium">Confirm
+                            Password</label>
+                        <input type="password" id="register-confirm-password" class="form-input"
+                            placeholder="Confirm your password" required>
+                    </div>
+                    <button type="submit" class="w-full btn-primary py-2 px-4 rounded-md font-medium">
+                        Register
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="app" class="hidden min-h-screen flex flex-col">
+
+        <header class="bg-secondary shadow-md">
+            <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold">Strategic Planning Tool</h1>
+                </div>
+                <div class="flex items-center">
+                    <span id="username-display" class="mr-4 text-sm text-secondary"></span>
+                    <button id="logout-btn" class="btn-outline py-1 px-3 rounded-md text-sm">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow container mx-auto px-4 py-8">
+
+            <div id="sessions-page" class="fade-in">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-bold">Your Strategic Planning Sessions</h2>
+                    <button id="new-session-btn" class="btn-primary py-2 px-4 rounded-md">
+                        <i class="fas fa-plus mr-2"></i> New Session
+                    </button>
+                </div>
+
+                <div id="sessions-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                    <div class="hidden card p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-lg font-semibold mb-1">Session ID</h3>
+                                <p class="text-sm text-secondary">Created on May 10, 2025</p>
+                            </div>
+                            <span class="phase-badge phase-badge-discover">Discover</span>
+                        </div>
+                        <div class="mt-4 flex justify-end">
+                            <button class="btn-primary py-1 px-3 rounded-md text-sm">
+                                Continue
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="no-sessions" class="text-center py-12">
+                    <i class="fas fa-folder-open text-4xl text-secondary mb-4"></i>
+                    <p class="text-secondary">You don't have any strategic planning sessions yet.</p>
+                    <button id="no-sessions-btn" class="btn-primary py-2 px-4 rounded-md mt-4">
+                        Create Your First Session
+                    </button>
+                </div>
+            </div>
+
+            <div id="planning-page" class="hidden fade-in">
+                <div class="mb-8">
+                    <button id="back-to-sessions"
+                        class="flex items-center text-secondary hover:text-primary transition-colors mb-4">
+                        <i class="fas fa-arrow-left mr-2"></i> Back to Sessions
+                    </button>
+
+                    <button id="back-previous-phase"
+                        class="flex items-center text-secondary hover:text-primary transition-colors mb-4">
+                        <i class="fas fa-arrow-left mr-2"></i>
+                        <span id="back-phase-label">Back</span>
+                    </button>
+
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-2xl font-bold">Strategic Planning Session</h2>
+                        <div>
+                            <span id="current-session-id" class="text-sm text-secondary mr-2"></span>
+                            <span id="current-phase-badge" class="phase-badge phase-badge-discover">Discover</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress-bar mb-12 relative">
+                    <div class="progress-step active" data-phase="discover">
+                        <div class="progress-step-number">1</div>
+                        <div class="progress-step-label">Discover</div>
+                    </div>
+                    <div class="progress-step" data-phase="define">
+                        <div class="progress-line"></div>
+                        <div class="progress-step-number">2</div>
+                        <div class="progress-step-label">Define</div>
+                    </div>
+                    <div class="progress-step" data-phase="develop">
+                        <div class="progress-line"></div>
+                        <div class="progress-step-number">3</div>
+                        <div class="progress-step-label">Develop</div>
+                    </div>
+                    <div class="progress-step" data-phase="deliver">
+                        <div class="progress-line"></div>
+                        <div class="progress-step-number">4</div>
+                        <div class="progress-step-label">Deliver</div>
+                    </div>
+                </div>
+
+                <div id="discover-phase" class="phase-content">
+                    <div class="bg-secondary rounded-lg p-6 mb-8">
+                        <h3 class="text-xl font-semibold mb-4">Discover: External Environment Analysis</h3>
+                        <p class="text-secondary mb-6">Analyze external factors that affect your strategy using PESTLE,
+                            competitor analysis, stakeholder mapping, and signal scanning.</p>
+
+                        <form id="discover-form">
+
+                            <div class="mb-6">
+                                <label class="block mb-2 font-medium">PESTLE Factors</label>
+                                <p class="text-sm text-secondary mb-2">Add key external factors that may influence your
+                                    strategy.</p>
+
+                                <div id="pestle-factors" class="mb-2 flex flex-wrap"></div>
+
+                                <div class="flex">
+                                    <input type="text" id="pestle-input" class="form-input rounded-r-none"
+                                        placeholder="Add a PESTLE factor...">
+                                    <button type="button" id="add-pestle-btn" title="Add PESTLE factor"
+                                        class="bg-accent text-white px-4 rounded-r-md">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block mb-2 font-medium">Competitors</label>
+                                <p class="text-sm text-secondary mb-2">List your key competitors and their strategic
+                                    positions.</p>
+
+                                <div id="competitors-list" class="mb-2"></div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+                                    <input type="text" id="competitor-name" class="form-input"
+                                        placeholder="Competitor name">
+                                    <input type="text" id="competitor-position" class="form-input"
+                                        placeholder="Strategic position">
+                                </div>
+                                <button type="button" id="add-competitor-btn"
+                                    class="btn-outline py-1 px-3 rounded-md text-sm">
+                                    <i class="fas fa-plus mr-1"></i> Add Competitor
+                                </button>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block mb-2 font-medium">Stakeholders</label>
+                                <p class="text-sm text-secondary mb-2">Map key stakeholders and their influence/interest
+                                    levels.</p>
+
+                                <div id="stakeholders-list" class="mb-2"></div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                                    <input type="text" id="stakeholder-name" class="form-input"
+                                        placeholder="Stakeholder name">
+                                    <select id="stakeholder-influence" class="form-select"
+                                        title="Stakeholder Influence">
+                                        <option value="">-- Influence --</option>
+                                        <option value="High">High</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="Low">Low</option>
+                                    </select>
+                                    <label for="stakeholder-interest" class="sr-only">Stakeholder Interest</label>
+                                    <select id="stakeholder-interest" class="form-select">
+                                        <option value="">-- Interest --</option>
+                                        <option value="High">High</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="Low">Low</option>
+                                    </select>
+                                </div>
+                                <button type="button" id="add-stakeholder-btn"
+                                    class="btn-outline py-1 px-3 rounded-md text-sm">
+                                    <i class="fas fa-plus mr-1"></i> Add Stakeholder
+                                </button>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block mb-2 font-medium">Signal Scanning</label>
+                                <p class="text-sm text-secondary mb-2">Identify emerging trends, opportunities, or
+                                    threats.</p>
+
+                                <div id="signals-list" class="mb-2 flex flex-wrap"></div>
+
+                                <div class="flex">
+                                    <input type="text" id="signal-input" class="form-input rounded-r-none"
+                                        placeholder="Add a signal...">
+                                    <button type="button" id="add-signal-btn" title="Add Signal"
+                                        class="bg-accent text-white px-4 rounded-r-md">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="submit" id="discover-submit" class="btn-primary py-2 px-6 rounded-md">
+                                    Generate Analysis
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="discover-results" class="hidden bg-secondary rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Discover Phase Results</h3>
+                        <div id="discover-results-content" class="markdown-content"></div>
+                        <div class="flex justify-end mt-6">
+                            <button id="discover-continue" class="btn-primary py-2 px-6 rounded-md">
+                                Continue to Define Phase
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="define-phase" class="phase-content hidden">
+                    <div class="bg-secondary rounded-lg p-6 mb-8">
+                        <h3 class="text-xl font-semibold mb-4">Define: Strategic Problem Framing</h3>
+                        <p class="text-secondary mb-6">Define the core strategic challenge, document assumptions, and
+                            clarify goals.</p>
+
+                        <form id="define-form">
+
+                            <div class="mb-6">
+                                <label for="challenge-input" class="block mb-2 font-medium">Core Challenge</label>
+                                <p class="text-sm text-secondary mb-2">What is the fundamental strategic problem you're
+                                    trying to solve?</p>
+                                <textarea id="challenge-input" class="form-textarea"
+                                    placeholder="Describe your core strategic challenge..."></textarea>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block mb-2 font-medium">Key Assumptions</label>
+                                <p class="text-sm text-secondary mb-2">List the key assumptions underlying your
+                                    strategy.</p>
+
+                                <div id="assumptions-list" class="mb-2 flex flex-wrap"></div>
+
+                                <div class="flex">
+                                    <input type="text" id="assumption-input" class="form-input rounded-r-none"
+                                        placeholder="Add an assumption...">
+                                    <button type="button" id="add-assumption-btn" title="Add Assumption"
+                                        class="bg-accent text-white px-4 rounded-r-md">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <label for="goal-input" class="block mb-2 font-medium">Goal Definition</label>
+                                <p class="text-sm text-secondary mb-2">Define what success looks like for this strategic
+                                    initiative.</p>
+                                <textarea id="goal-input" class="form-textarea"
+                                    placeholder="Define your strategic goal..."></textarea>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="submit" id="define-submit" class="btn-primary py-2 px-6 rounded-md">
+                                    Define Strategy
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="define-results" class="hidden bg-secondary rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Define Phase Results</h3>
+                        <div id="define-results-content" class="markdown-content"></div>
+                        <div class="flex justify-end mt-6">
+                            <button id="define-continue" class="btn-primary py-2 px-6 rounded-md">
+                                Continue to Develop Phase
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="develop-phase" class="phase-content hidden">
+                    <div class="bg-secondary rounded-lg p-6 mb-8">
+                        <h3 class="text-xl font-semibold mb-4">Develop: Strategic Options</h3>
+                        <p class="text-secondary mb-6">Develop strategic options, model scenarios, and assess ESG
+                            impacts.</p>
+
+                        <form id="develop-form">
+
+                            <div class="mb-6">
+                                <label for="model-input" class="block mb-2 font-medium">Current Business Model</label>
+                                <p class="text-sm text-secondary mb-2">Describe your current business model and value
+                                    proposition.</p>
+                                <textarea id="model-input" class="form-textarea"
+                                    placeholder="Describe your business model..."></textarea>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block mb-2 font-medium">Future Scenarios</label>
+                                <p class="text-sm text-secondary mb-2">Define potential future scenarios to develop
+                                    robust strategy.</p>
+
+                                <div id="scenarios-list" class="mb-2"></div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+                                    <input type="text" id="scenario-name" class="form-input"
+                                        placeholder="Scenario name">
+                                    <input type="text" id="scenario-description" class="form-input"
+                                        placeholder="Brief description">
+                                </div>
+                                <button type="button" id="add-scenario-btn"
+                                    class="btn-outline py-1 px-3 rounded-md text-sm">
+                                    <i class="fas fa-plus mr-1"></i> Add Scenario
+                                </button>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block mb-2 font-medium">ESG/SDG Considerations</label>
+                                <p class="text-sm text-secondary mb-2">Select relevant ESG and SDG factors for your
+                                    strategy.</p>
+
+                                <div id="esg-tags" class="mb-2 flex flex-wrap">
+                                    <div class="tag cursor-pointer" data-tag="Environmental">Environmental</div>
+                                    <div class="tag cursor-pointer" data-tag="Social">Social</div>
+                                    <div class="tag cursor-pointer" data-tag="Governance">Governance</div>
+                                    <div class="tag cursor-pointer" data-tag="SDG-Climate">SDG-Climate</div>
+                                    <div class="tag cursor-pointer" data-tag="SDG-Poverty">SDG-Poverty</div>
+                                    <div class="tag cursor-pointer" data-tag="SDG-Health">SDG-Health</div>
+                                    <div class="tag cursor-pointer" data-tag="SDG-Education">SDG-Education</div>
+                                    <div class="tag cursor-pointer" data-tag="SDG-Equality">SDG-Equality</div>
+                                    <div class="tag cursor-pointer" data-tag="SDG-Innovation">SDG-Innovation</div>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <label for="risk-level" class="block mb-2 font-medium">Risk Appetite</label>
+                                <p class="text-sm text-secondary mb-2">Select the level of risk appropriate for your
+                                    strategy.</p>
+                                <select id="risk-level" class="form-select">
+                                    <option value="Low">Low Risk</option>
+                                    <option value="Medium" selected>Medium Risk</option>
+                                    <option value="High">High Risk</option>
+                                </select>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="submit" id="develop-submit" class="btn-primary py-2 px-6 rounded-md">
+                                    Develop Strategy
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="develop-results" class="hidden bg-secondary rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Develop Phase Results</h3>
+                        <div id="develop-results-content" class="markdown-content"></div>
+                        <div class="flex justify-end mt-6">
+                            <button id="develop-continue" class="btn-primary py-2 px-6 rounded-md">
+                                Continue to Deliver Phase
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="deliver-phase" class="phase-content hidden">
+                    <div class="bg-secondary rounded-lg p-6 mb-8">
+                        <h3 class="text-xl font-semibold mb-4">Deliver: Implementation Planning</h3>
+                        <p class="text-secondary mb-6">Create an implementation roadmap with clear actions, owners, and
+                            risk mitigation.</p>
+
+                        <form id="deliver-form">
+
+                            <div class="mb-6">
+                                <label class="block mb-2 font-medium">Key Actions</label>
+                                <p class="text-sm text-secondary mb-2">Define the critical actions needed to implement
+                                    your strategy.</p>
+
+                                <div id="actions-list" class="mb-2"></div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+                                    <input type="text" id="action-name" class="form-input" placeholder="Action name">
+                                    <label for="action-priority" class="sr-only">Action Priority</label>
+                                    <select id="action-priority" class="form-select">
+                                        <option value="">-- Priority --</option>
+                                        <option value="High">High</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="Low">Low</option>
+                                    </select>
+                                </div>
+                                <button type="button" id="add-action-btn"
+                                    class="btn-outline py-1 px-3 rounded-md text-sm">
+                                    <i class="fas fa-plus mr-1"></i> Add Action
+                                </button>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block mb-2 font-medium">Action Owners</label>
+                                <p class="text-sm text-secondary mb-2">Assign ownership for key actions.</p>
+
+                                <div id="owners-list" class="mb-2"></div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+                                    <input type="text" id="owner-name" class="form-input" placeholder="Owner name">
+                                    <input type="text" id="owner-role" class="form-input"
+                                        placeholder="Role or department">
+                                </div>
+                                <button type="button" id="add-owner-btn"
+                                    class="btn-outline py-1 px-3 rounded-md text-sm">
+                                    <i class="fas fa-plus mr-1"></i> Add Owner
+                                </button>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block mb-2 font-medium">Implementation Risks</label>
+                                <p class="text-sm text-secondary mb-2">Identify risks that could impact implementation.
+                                </p>
+
+                                <div id="risks-list" class="mb-2"></div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                                    <input type="text" id="risk-name" class="form-input" placeholder="Risk description">
+                                    <label for="risk-impact" class="sr-only">Risk Impact</label>
+                                    <select id="risk-impact" class="form-select">
+                                        <option value="">-- Impact --</option>
+                                        <option value="High">High</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="Low">Low</option>
+                                    </select>
+                                    <label for="risk-likelihood" class="sr-only">Risk Likelihood</label>
+                                    <select id="risk-likelihood" class="form-select">
+                                        <option value="">-- Likelihood --</option>
+                                        <option value="High">High</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="Low">Low</option>
+                                    </select>
+                                </div>
+                                <button type="button" id="add-risk-btn"
+                                    class="btn-outline py-1 px-3 rounded-md text-sm">
+                                    <i class="fas fa-plus mr-1"></i> Add Risk
+                                </button>
+                            </div>
+
+                            <div class="mb-6">
+                                <label for="feedback-system" class="block mb-2 font-medium">Feedback System</label>
+                                <p class="text-sm text-secondary mb-2">How often will you review progress and make
+                                    adjustments?</p>
+                                <select id="feedback-system" class="form-select">
+                                    <option value="Weekly">Weekly</option>
+                                    <option value="Monthly" selected>Monthly</option>
+                                    <option value="Quarterly">Quarterly</option>
+                                </select>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="submit" id="deliver-submit" class="btn-primary py-2 px-6 rounded-md">
+                                    Create Implementation Plan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="deliver-results" class="hidden bg-secondary rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Deliver Phase Results</h3>
+                        <div id="deliver-results-content" class="markdown-content"></div>
+                        <div class="flex justify-end mt-6">
+                            <button id="export-strategy" class="btn-primary py-2 px-6 rounded-md">
+                                <i class="fas fa-download mr-2"></i> Export Full Strategy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="loading-indicator"
+                    class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div class="bg-secondary p-6 rounded-lg shadow-lg flex flex-col items-center">
+                        <div class="loader mb-4"></div>
+                        <p id="loading-message" class="text-lg">Processing your strategy...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-tertiary py-4 mt-auto">
+            <div class="container mx-auto px-4 text-center text-sm text-secondary">
+                <p>Strategic Planning Tool &copy; 2025</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('auth-page').classList.add('hidden');
+        document.getElementById('app').classList.add('hidden');
+
+        let currentUser = null;
+        let currentSession = null;
+        let currentPhase = 'discover';
+        let authToken = localStorage.getItem('authToken');
+        let selectedEsgTags = [];
+
+        const formData = {
+            discover: {
+                pestle: [],
+                competitors: [],
+                stakeholders: [],
+                signals: []
+            },
+            define: {
+                challenge: '',
+                assumptions: [],
+                goalDefinition: ''
+            },
+            develop: {
+                model: '',
+                scenarios: [],
+                esgTags: [],
+                riskLevel: 'Medium'
+            },
+            deliver: {
+                actions: [],
+                owners: [],
+                risks: [],
+                feedbackSystem: 'Monthly'
+            }
+        };
+
+        const authPage = document.getElementById('auth-page');
+        const app = document.getElementById('app');
+        const loginTab = document.getElementById('login-tab');
+        const registerTab = document.getElementById('register-tab');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const logoutBtn = document.getElementById('logout-btn');
+        const usernameDisplay = document.getElementById('username-display');
+        const sessionsPage = document.getElementById('sessions-page');
+        const planningPage = document.getElementById('planning-page');
+        const newSessionBtn = document.getElementById('new-session-btn');
+        const noSessionsBtn = document.getElementById('no-sessions-btn');
+        const backToSessionsBtn = document.getElementById('back-to-sessions');
+        const sessionsList = document.getElementById('sessions-list');
+        const noSessions = document.getElementById('no-sessions');
+        const currentSessionId = document.getElementById('current-session-id');
+        const currentPhaseBadge = document.getElementById('current-phase-badge');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const loadingMessage = document.getElementById('loading-message');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+
+        const phaseContents = document.querySelectorAll('.phase-content');
+        const progressSteps = document.querySelectorAll('.progress-step');
+
+        loginTab.addEventListener('click', () => {
+            loginTab.classList.add('border-accent');
+            loginTab.classList.remove('border-transparent', 'text-secondary');
+            registerTab.classList.remove('border-accent');
+            registerTab.classList.add('border-transparent', 'text-secondary');
+            registerForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+        });
+
+        registerTab.addEventListener('click', () => {
+            registerTab.classList.add('border-accent');
+            registerTab.classList.remove('border-transparent', 'text-secondary');
+            loginTab.classList.remove('border-accent');
+            loginTab.classList.add('border-transparent', 'text-secondary');
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+        });
+
+        function checkAuth() {
+            if (authToken) {
+
+                fetch('/api/sessions', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                })
+                    .then(response => {
+                        if (response.ok) {
+                            return response.json();
+                        }
+                        throw new Error('Invalid auth token');
+                    })
+                    .then(data => {
+                        currentUser = data.sessions[0].username || 'User';
+                        usernameDisplay.textContent = currentUser;
+                        authPage.classList.add('hidden');
+                        app.classList.remove('hidden');
+                        loadSessions();
+                    })
+                    .catch(error => {
+                        console.error('Auth validation failed:', error);
+                        localStorage.removeItem('authToken');
+                        authToken = null;
+                        showAuthPage();
+                    });
+            } else {
+                showAuthPage();
+            }
+            document.getElementById('initial-loader').classList.add('hidden');
+        }
+
+        function showAuthPage() {
+            authPage.classList.remove('hidden');
+            app.classList.add('hidden');
+            document.getElementById('initial-loader').classList.add('hidden');
+        }
+
+        function showPhase(phase) {
+            phaseContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            document.getElementById(`${phase}-phase`).classList.remove('hidden');
+
+            const textarea = document.getElementById(`business-idea-${phase}`);
+            if (textarea && currentSession) {
+                fetch(`/api/business_idea?session_id=${currentSession}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.business_idea) {
+                            textarea.innerText = data.business_idea;
+                        }
+                    })
+                    .catch(err => {
+                        console.error(`Error fetching business idea for ${phase}:`, err);
+                    });
+            }
+        }
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            if (!username || !password) {
+                showToast('Please enter both username and password.', 'error');
+                return;
+            }
+
+            fetch('/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        showToast(data.error, 'error');
+                    } else {
+                        authToken = data.access_token;
+                        localStorage.setItem('authToken', authToken);
+                        currentUser = username;
+                        usernameDisplay.textContent = currentUser;
+                        authPage.classList.add('hidden');
+                        app.classList.remove('hidden');
+                        loadSessions();
+                        showToast('Login successful!', 'success');
+                    }
+                })
+                .catch(error => {
+                    console.error('Login error:', error);
+                    showToast('Login failed. Please try again.', 'error');
+                });
+        });
+
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+
+            if (!username || !password) {
+                showToast('Please enter both username and password.', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showToast('Passwords do not match.', 'error');
+                return;
+            }
+
+            fetch('/api/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        showToast(data.error, 'error');
+                    } else {
+                        authToken = data.access_token;
+                        localStorage.setItem('authToken', authToken);
+                        currentUser = username;
+                        usernameDisplay.textContent = currentUser;
+                        authPage.classList.add('hidden');
+                        app.classList.remove('hidden');
+                        loadSessions();
+                        showToast('Registration successful!', 'success');
+                    }
+                })
+                .catch(error => {
+                    console.error('Registration error:', error);
+                    showToast('Registration failed. Please try again.', 'error');
+                });
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('authToken');
+            authToken = null;
+            currentUser = null;
+            showAuthPage();
+            showToast('Logged out successfully.', 'info');
+        });
+
+        function loadSessions() {
+            fetch('/api/sessions', {
+                headers: {
+                    'Authorization': `Bearer ${authToken}`
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.sessions && data.sessions.length > 0) {
+                        renderSessions(data.sessions);
+                        noSessions.classList.add('hidden');
+                        sessionsList.classList.remove('hidden');
+                    } else {
+                        noSessions.classList.remove('hidden');
+                        sessionsList.classList.add('hidden');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading sessions:', error);
+                    showToast('Failed to load sessions.', 'error');
+                }).finally(() => {
+                    document.getElementById('initial-loader').classList.add('hidden');
+                });
+        }
+
+        function renderSessions(sessions) {
+            sessionsList.innerHTML = '';
+
+            sessions.forEach(session => {
+                const formattedDate = new Date(session.created_at).toLocaleString();
+                const card = document.createElement('div');
+                card.className = 'card p-6';
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold mb-1">Strategy Session</h3>
+                            <p class="text-sm text-secondary">Created on ${formattedDate}</p>
+                        </div>
+                        <span class="phase-badge phase-badge-${session.current_phase}">${session.current_phase.charAt(0).toUpperCase() + session.current_phase.slice(1)}</span>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button class="btn-primary py-1 px-3 rounded-md text-sm continue-session" data-id="${session.session_id}">
+                            Continue
+                        </button>
+                    </div>
+                `;
+
+                sessionsList.appendChild(card);
+
+                const continueBtn = card.querySelector('.continue-session');
+                continueBtn.addEventListener('click', () => {
+                    loadSession(session.session_id);
+                });
+            });
+        }
+
+        function createNewSession() {
+            showLoading('Creating new planning session...');
+
+            fetch('/api/create_session', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${authToken}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({})
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    if (data.session_id) {
+                        loadSession(data.session_id);
+                        showToast('New planning session created!', 'success');
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    console.error('Error creating session:', error);
+                    showToast('Failed to create new session.', 'error');
+                });
+        }
+
+        function loadSession(sessionId) {
+            showLoading('Loading planning session...');
+
+            fetch(`/api/export?session_id=${sessionId}`, {
+                headers: {
+                    'Authorization': `Bearer ${authToken}`
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    currentSession = sessionId;
+                    currentPhase = data.current_phase === 'complete' ? 'deliver' : data.current_phase;
+
+                    currentSessionId.textContent = `Session ID: ${sessionId.substring(0, 8)}...`;
+                    currentPhaseBadge.className = `phase-badge phase-badge-${currentPhase}`;
+                    currentPhaseBadge.textContent = currentPhase.charAt(0).toUpperCase() + currentPhase.slice(1);
+
+                    sessionsPage.classList.add('hidden');
+                    planningPage.classList.remove('hidden');
+
+                    updateProgressSteps();
+
+                    loadPhaseData(data);
+
+                    showPhase(currentPhase);
+                })
+                .catch(error => {
+                    hideLoading();
+                    console.error('Error loading session:', error);
+                    showToast('Failed to load session.', 'error');
+                });
+        }
+
+        function loadPhaseData(sessionData) {
+
+            Object.keys(formData).forEach(phase => {
+                if (sessionData[phase] && sessionData[phase].inputs) {
+                    formData[phase] = { ...sessionData[phase].inputs };
+                }
+            });
+
+            renderFormData();
+
+            Object.keys(sessionData).forEach(key => {
+                if (key === 'discover' || key === 'define' || key === 'develop' || key === 'deliver') {
+                    const resultsDiv = document.getElementById(`${key}-results`);
+                    const resultsContent = document.getElementById(`${key}-results-content`);
+                    if (sessionData[key].outputs) {
+                        resultsDiv.classList.remove('hidden');
+                        try {
+                            const parsed = typeof sessionData[key].outputs === 'string'
+                                ? JSON.parse(sessionData[key].outputs)
+                                : sessionData[key].outputs;
+                            resultsContent.innerHTML = jsonToMarkdownHTML(parsed);
+                        } catch {
+                            resultsContent.innerHTML = sessionData[key].outputs;
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderFormData() {
+
+            if (formData.discover) {
+                const { pestle, competitors, stakeholders, signals } = formData.discover;
+
+                const pestleContainer = document.getElementById('pestle-factors');
+                pestleContainer.innerHTML = '';
+                pestle.forEach(factor => {
+                    addPestleFactor(factor);
+                });
+
+                const competitorsList = document.getElementById('competitors-list');
+                competitorsList.innerHTML = '';
+                competitors.forEach(competitor => {
+                    addCompetitor(competitor.name, competitor.position);
+                });
+
+                const stakeholdersList = document.getElementById('stakeholders-list');
+                stakeholdersList.innerHTML = '';
+                stakeholders.forEach(stakeholder => {
+                    addStakeholder(stakeholder.name, stakeholder.influence, stakeholder.interest);
+                });
+
+                const signalsList = document.getElementById('signals-list');
+                signalsList.innerHTML = '';
+                signals.forEach(signal => {
+                    addSignal(signal);
+                });
+            }
+
+            if (formData.define) {
+                const { challenge, assumptions, goalDefinition } = formData.define;
+
+                document.getElementById('challenge-input').value = challenge;
+
+                const assumptionsList = document.getElementById('assumptions-list');
+                assumptionsList.innerHTML = '';
+                assumptions.forEach(assumption => {
+                    addAssumption(assumption);
+                });
+
+                document.getElementById('goal-input').value = goalDefinition;
+            }
+
+            if (formData.develop) {
+                const { model, scenarios, esgTags, riskLevel } = formData.develop;
+
+                document.getElementById('model-input').value = model;
+
+                const scenariosList = document.getElementById('scenarios-list');
+                scenariosList.innerHTML = '';
+                scenarios.forEach(scenario => {
+                    addScenario(scenario.name, scenario.description);
+                });
+
+                selectedEsgTags = esgTags || [];
+                updateEsgTags();
+
+                document.getElementById('risk-level').value = riskLevel;
+            }
+
+            if (formData.deliver) {
+                const { actions, owners, risks, feedbackSystem } = formData.deliver;
+
+                const actionsList = document.getElementById('actions-list');
+                actionsList.innerHTML = '';
+                actions.forEach(action => {
+                    addAction(action.name, action.priority);
+                });
+
+                const ownersList = document.getElementById('owners-list');
+                ownersList.innerHTML = '';
+                owners.forEach(owner => {
+                    addOwner(owner.name, owner.role);
+                });
+
+                const risksList = document.getElementById('risks-list');
+                risksList.innerHTML = '';
+                risks.forEach(risk => {
+                    addRisk(risk.name, risk.impact, risk.likelihood);
+                });
+
+                document.getElementById('feedback-system').value = feedbackSystem;
+            }
+        }
+
+        function updateProgressSteps() {
+            const phases = ['discover', 'define', 'develop', 'deliver'];
+            const currentIndex = phases.indexOf(currentPhase);
+
+            progressSteps.forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+
+                if (index < currentIndex) {
+                    step.classList.add('completed');
+                } else if (index === currentIndex) {
+                    step.classList.add('active');
+                }
+            });
+        }
+
+        newSessionBtn.addEventListener('click', createNewSession);
+        noSessionsBtn.addEventListener('click', createNewSession);
+        backToSessionsBtn.addEventListener('click', () => {
+            planningPage.classList.add('hidden');
+            sessionsPage.classList.remove('hidden');
+            loadSessions();
+        });
+
+        document.getElementById('add-pestle-btn').addEventListener('click', () => {
+            const input = document.getElementById('pestle-input');
+            const factor = input.value.trim();
+
+            if (factor) {
+                addPestleFactor(factor);
+                formData.discover.pestle.push(factor);
+                input.value = '';
+            }
+        });
+
+        function addPestleFactor(factor) {
+            const container = document.getElementById('pestle-factors');
+            const tag = document.createElement('div');
+            tag.className = 'tag';
+            tag.innerHTML = `${factor} <i class="fas fa-times"></i>`;
+
+            tag.querySelector('i').addEventListener('click', () => {
+                container.removeChild(tag);
+                formData.discover.pestle = formData.discover.pestle.filter(item => item !== factor);
+            });
+
+            container.appendChild(tag);
+        }
+
+        document.getElementById('add-competitor-btn').addEventListener('click', () => {
+            const nameInput = document.getElementById('competitor-name');
+            const positionInput = document.getElementById('competitor-position');
+            const name = nameInput.value.trim();
+            const position = positionInput.value.trim();
+
+            if (name && position) {
+                addCompetitor(name, position);
+                formData.discover.competitors.push({ name, position });
+                nameInput.value = '';
+                positionInput.value = '';
+            }
+        });
+
+        function addCompetitor(name, position) {
+            const container = document.getElementById('competitors-list');
+            const item = document.createElement('div');
+            item.className = 'bg-tertiary rounded-md p-3 mb-2 flex justify-between items-center';
+            item.innerHTML = `
+                <div>
+                    <p class="font-medium">${name}</p>
+                    <p class="text-sm text-secondary">${position}</p>
+                </div>
+                <button class="text-secondary hover:text-danger"><i class="fas fa-trash"></i></button>
+            `;
+
+            item.querySelector('button').addEventListener('click', () => {
+                container.removeChild(item);
+                formData.discover.competitors = formData.discover.competitors.filter(comp =>
+                    !(comp.name === name && comp.position === position)
+                );
+            });
+
+            container.appendChild(item);
+        }
+
+        document.getElementById('add-stakeholder-btn').addEventListener('click', () => {
+            const nameInput = document.getElementById('stakeholder-name');
+            const influenceInput = document.getElementById('stakeholder-influence');
+            const interestInput = document.getElementById('stakeholder-interest');
+            const name = nameInput.value.trim();
+            const influence = influenceInput.value;
+            const interest = interestInput.value;
+
+            if (name && influence && interest) {
+                addStakeholder(name, influence, interest);
+                formData.discover.stakeholders.push({ name, influence, interest });
+                nameInput.value = '';
+                influenceInput.value = '';
+                interestInput.value = '';
+            }
+        });
+
+        function addStakeholder(name, influence, interest) {
+            const container = document.getElementById('stakeholders-list');
+            const item = document.createElement('div');
+            item.className = 'bg-tertiary rounded-md p-3 mb-2 flex justify-between items-center';
+            item.innerHTML = `
+                <div>
+                    <p class="font-medium">${name}</p>
+                    <div class="flex text-sm text-secondary">
+                        <span class="mr-4">Influence: ${influence}</span>
+                        <span>Interest: ${interest}</span>
+                    </div>
+                </div>
+                <button class="text-secondary hover:text-danger"><i class="fas fa-trash"></i></button>
+            `;
+
+            item.querySelector('button').addEventListener('click', () => {
+                container.removeChild(item);
+                formData.discover.stakeholders = formData.discover.stakeholders.filter(s =>
+                    !(s.name === name && s.influence === influence && s.interest === interest)
+                );
+            });
+
+            container.appendChild(item);
+        }
+
+        document.getElementById('add-signal-btn').addEventListener('click', () => {
+            const input = document.getElementById('signal-input');
+            const signal = input.value.trim();
+
+            if (signal) {
+                addSignal(signal);
+                formData.discover.signals.push(signal);
+                input.value = '';
+            }
+        });
+
+        function addSignal(signal) {
+            const container = document.getElementById('signals-list');
+            const tag = document.createElement('div');
+            tag.className = 'tag';
+            tag.innerHTML = `${signal} <i class="fas fa-times"></i>`;
+
+            tag.querySelector('i').addEventListener('click', () => {
+                container.removeChild(tag);
+                formData.discover.signals = formData.discover.signals.filter(item => item !== signal);
+            });
+
+            container.appendChild(tag);
+        }
+
+        document.getElementById('add-assumption-btn').addEventListener('click', () => {
+            const input = document.getElementById('assumption-input');
+            const assumption = input.value.trim();
+
+            if (assumption) {
+                addAssumption(assumption);
+                formData.define.assumptions.push(assumption);
+                input.value = '';
+            }
+        });
+
+        function addAssumption(assumption) {
+            const container = document.getElementById('assumptions-list');
+            const tag = document.createElement('div');
+            tag.className = 'tag';
+            tag.innerHTML = `${assumption} <i class="fas fa-times"></i>`;
+
+            tag.querySelector('i').addEventListener('click', () => {
+                container.removeChild(tag);
+                formData.define.assumptions = formData.define.assumptions.filter(item => item !== assumption);
+            });
+
+            container.appendChild(tag);
+        }
+
+        document.getElementById('add-scenario-btn').addEventListener('click', () => {
+            const nameInput = document.getElementById('scenario-name');
+            const descInput = document.getElementById('scenario-description');
+            const name = nameInput.value.trim();
+            const description = descInput.value.trim();
+
+            if (name && description) {
+                addScenario(name, description);
+                formData.develop.scenarios.push({ name, description });
+                nameInput.value = '';
+                descInput.value = '';
+            }
+        });
+
+        function addScenario(name, description) {
+            const container = document.getElementById('scenarios-list');
+            const item = document.createElement('div');
+            item.className = 'bg-tertiary rounded-md p-3 mb-2 flex justify-between items-center';
+            item.innerHTML = `
+        <div>
+            <p class="font-medium">${name}</p>
+            <p class="text-sm text-secondary">${description}</p>
+        </div>
+        <button class="text-secondary hover:text-danger"><i class="fas fa-trash"></i></button>
+    `;
+
+            item.querySelector('button').addEventListener('click', () => {
+                container.removeChild(item);
+                formData.develop.scenarios = formData.develop.scenarios.filter(s =>
+                    !(s.name === name && s.description === description)
+                );
+            });
+
+            container.appendChild(item);
+        }
+
+        document.querySelectorAll('#esg-tags .tag').forEach(tag => {
+            tag.addEventListener('click', () => {
+                const tagName = tag.dataset.tag;
+
+                if (selectedEsgTags.includes(tagName)) {
+                    selectedEsgTags = selectedEsgTags.filter(t => t !== tagName);
+                    tag.classList.remove('selected');
+                } else {
+                    selectedEsgTags.push(tagName);
+                    tag.classList.add('selected');
+                }
+
+                formData.develop.esgTags = [...selectedEsgTags];
+            });
+        });
+
+        function updateEsgTags() {
+            document.querySelectorAll('#esg-tags .tag').forEach(tag => {
+                const tagName = tag.dataset.tag;
+                if (selectedEsgTags.includes(tagName)) {
+                    tag.classList.add('selected');
+                } else {
+                    tag.classList.remove('selected');
+                }
+            });
+        }
+
+        document.getElementById('add-action-btn').addEventListener('click', () => {
+            const nameInput = document.getElementById('action-name');
+            const priorityInput = document.getElementById('action-priority');
+            const name = nameInput.value.trim();
+            const priority = priorityInput.value;
+
+            if (name && priority) {
+                addAction(name, priority);
+                formData.deliver.actions.push({ name, priority });
+                nameInput.value = '';
+                priorityInput.value = '';
+            }
+        });
+
+        function addAction(name, priority) {
+            const container = document.getElementById('actions-list');
+            const item = document.createElement('div');
+            item.className = 'bg-tertiary rounded-md p-3 mb-2 flex justify-between items-center';
+            item.innerHTML = `
+        <div>
+            <p class="font-medium">${name}</p>
+            <p class="text-sm text-secondary">Priority: ${priority}</p>
+        </div>
+        <button class="text-secondary hover:text-danger"><i class="fas fa-trash"></i></button>
+    `;
+
+            item.querySelector('button').addEventListener('click', () => {
+                container.removeChild(item);
+                formData.deliver.actions = formData.deliver.actions.filter(a =>
+                    !(a.name === name && a.priority === priority)
+                );
+            });
+
+            container.appendChild(item);
+        }
+
+        document.getElementById('add-owner-btn').addEventListener('click', () => {
+            const nameInput = document.getElementById('owner-name');
+            const roleInput = document.getElementById('owner-role');
+            const name = nameInput.value.trim();
+            const role = roleInput.value.trim();
+
+            if (name && role) {
+                addOwner(name, role);
+                formData.deliver.owners.push({ name, role });
+                nameInput.value = '';
+                roleInput.value = '';
+            }
+        });
+
+        function addOwner(name, role) {
+            const container = document.getElementById('owners-list');
+            const item = document.createElement('div');
+            item.className = 'bg-tertiary rounded-md p-3 mb-2 flex justify-between items-center';
+            item.innerHTML = `
+        <div>
+            <p class="font-medium">${name}</p>
+            <p class="text-sm text-secondary">${role}</p>
+        </div>
+        <button class="text-secondary hover:text-danger"><i class="fas fa-trash"></i></button>
+    `;
+
+            item.querySelector('button').addEventListener('click', () => {
+                container.removeChild(item);
+                formData.deliver.owners = formData.deliver.owners.filter(o =>
+                    !(o.name === name && o.role === role)
+                );
+            });
+
+            container.appendChild(item);
+        }
+
+        document.getElementById('add-risk-btn').addEventListener('click', () => {
+            const nameInput = document.getElementById('risk-name');
+            const impactInput = document.getElementById('risk-impact');
+            const likelihoodInput = document.getElementById('risk-likelihood');
+            const name = nameInput.value.trim();
+            const impact = impactInput.value;
+            const likelihood = likelihoodInput.value;
+
+            if (name && impact && likelihood) {
+                addRisk(name, impact, likelihood);
+                formData.deliver.risks.push({ name, impact, likelihood });
+                nameInput.value = '';
+                impactInput.value = '';
+                likelihoodInput.value = '';
+            }
+        });
+
+        function jsonToMarkdownHTML(jsonData, level = 3) {
+            let html = '';
+
+            if (typeof jsonData !== 'object' || jsonData === null) {
+                return `<p>${jsonData}</p>`;
+            }
+
+            Object.entries(jsonData).forEach(([key, value]) => {
+                const headingTag = `h${Math.min(level, 6)}`;
+                html += `<${headingTag}>${key.charAt(0).toUpperCase() + key.slice(1)}</${headingTag}>`;
+
+                if (Array.isArray(value)) {
+                    html += '<ul>';
+                    value.forEach(item => {
+                        html += '<li>';
+                        if (typeof item === 'object' && item !== null) {
+                            html += jsonToMarkdownHTML(item, level + 1);
+                        } else {
+                            html += item;
+                        }
+                        html += '</li>';
+                    });
+                    html += '</ul>';
+                } else if (typeof value === 'object') {
+                    html += jsonToMarkdownHTML(value, level + 1);
+                } else {
+                    html += `<p>${value}</p>`;
+                }
+            });
+
+            return html;
+        }
+
+        function addRisk(name, impact, likelihood) {
+            const container = document.getElementById('risks-list');
+            const item = document.createElement('div');
+            item.className = 'bg-tertiary rounded-md p-3 mb-2 flex justify-between items-center';
+            item.innerHTML = `
+        <div>
+            <p class="font-medium">${name}</p>
+            <div class="flex text-sm text-secondary">
+                <span class="mr-4">Impact: ${impact}</span>
+                <span>Likelihood: ${likelihood}</span>
+            </div>
+        </div>
+        <button class="text-secondary hover:text-danger"><i class="fas fa-trash"></i></button>
+    `;
+
+            item.querySelector('button').addEventListener('click', () => {
+                container.removeChild(item);
+                formData.deliver.risks = formData.deliver.risks.filter(r =>
+                    !(r.name === name && r.impact === impact && r.likelihood === likelihood)
+                );
+            });
+
+            container.appendChild(item);
+        }
+
+        document.getElementById('discover-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            submitPhase('discover');
+        });
+
+        document.getElementById('define-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            formData.define.challenge = document.getElementById('challenge-input').value;
+            formData.define.goalDefinition = document.getElementById('goal-input').value;
+
+            submitPhase('define');
+        });
+
+        document.getElementById('develop-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            formData.develop.model = document.getElementById('model-input').value;
+            formData.develop.riskLevel = document.getElementById('risk-level').value;
+
+            submitPhase('develop');
+        });
+
+        document.getElementById('deliver-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            formData.deliver.feedbackSystem = document.getElementById('feedback-system').value;
+
+            submitPhase('deliver');
+        });
+
+        function submitPhase(phase) {
+            if (!currentSession) {
+                showToast('No active session. Please create a new session.', 'error');
+                return;
+            }
+
+            showLoading(`Processing ${phase} phase...`);
+
+            fetch(`/api/${phase}`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${authToken}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    session_id: currentSession,
+                    inputs: formData[phase]
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    if (data.error) {
+                        showToast(data.error, 'error');
+                    } else {
+
+                        if (data.new_phase && data.new_phase !== currentPhase) {
+                            currentPhase = data.new_phase;
+                            updateProgressSteps();
+                            currentPhaseBadge.className = `phase-badge phase-badge-${currentPhase}`;
+                            currentPhaseBadge.textContent = currentPhase.charAt(0).toUpperCase() + currentPhase.slice(1);
+                        }
+
+                        const resultsDiv = document.getElementById(`${phase}-results`);
+                        const resultsContent = document.getElementById(`${phase}-results-content`);
+                        resultsDiv.classList.remove('hidden');
+
+                        try {
+                            const parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
+                            resultsContent.innerHTML = jsonToMarkdownHTML(parsed);
+                        } catch {
+                            resultsContent.innerHTML = data.result || 'No analysis available.';
+                        }
+
+                        showToast(`${phase.charAt(0).toUpperCase() + phase.slice(1)} phase completed!`, 'success');
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    console.error(`Error submitting ${phase} phase:`, error);
+                    showToast(`Failed to process ${phase} phase.`, 'error');
+                });
+        }
+
+        document.getElementById('discover-continue').addEventListener('click', () => {
+            currentPhase = 'define';
+            updateProgressSteps();
+            currentPhaseBadge.className = 'phase-badge phase-badge-define';
+            currentPhaseBadge.textContent = 'Define';
+            showPhase('define');
+        });
+
+        document.getElementById('define-continue').addEventListener('click', () => {
+            currentPhase = 'develop';
+            updateProgressSteps();
+            currentPhaseBadge.className = 'phase-badge phase-badge-develop';
+            currentPhaseBadge.textContent = 'Develop';
+            showPhase('develop');
+        });
+
+        document.getElementById('develop-continue').addEventListener('click', () => {
+            currentPhase = 'deliver';
+            updateProgressSteps();
+            currentPhaseBadge.className = 'phase-badge phase-badge-deliver';
+            currentPhaseBadge.textContent = 'Deliver';
+            showPhase('deliver');
+        });
+
+        document.getElementById('export-strategy').addEventListener('click', () => {
+            if (!currentSession) {
+                showToast('No active session to export.', 'error');
+                return;
+            }
+
+            showLoading('Preparing full strategy export...');
+
+            fetch(`/api/export?session_id=${currentSession}`, {
+                headers: {
+                    'Authorization': `Bearer ${authToken}`
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+
+                    let markdown = `# Strategic Plan\n\n`;
+                    markdown += `## 1. Discovery Phase\n\n${data.discover?.outputs || 'Not completed'}\n\n`;
+                    markdown += `## 2. Define Phase\n\n${data.define?.outputs || 'Not completed'}\n\n`;
+                    markdown += `## 3. Develop Phase\n\n${data.develop?.outputs || 'Not completed'}\n\n`;
+                    markdown += `## 4. Deliver Phase\n\n${data.deliver?.outputs || 'Not completed'}\n\n`;
+
+                    const blob = new Blob([markdown], { type: 'text/markdown' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `strategic-plan-${new Date().toISOString().split('T')[0]}.md`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+
+                    showToast('Strategy exported successfully!', 'success');
+                })
+                .catch(error => {
+                    hideLoading();
+                    console.error('Error exporting strategy:', error);
+                    showToast('Failed to export strategy.', 'error');
+                });
+        });
+
+        function showLoading(message) {
+            loadingMessage.textContent = message || 'Processing...';
+            loadingIndicator.classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            loadingIndicator.classList.add('hidden');
+        }
+
+        function addSuggestionUI(phase) {
+            const phaseContainer = document.getElementById(`${phase}-phase`);
+            if (!phaseContainer) return;
+
+            const container = document.createElement('div');
+            container.className = 'mb-6';
+            container.innerHTML = `
+        <label class="block mb-2 font-medium">Business Idea</label>
+        <textarea id="business-idea-${phase}" class="form-textarea mb-2" placeholder="Describe your business..."></textarea>
+        <button type="button" id="suggest-${phase}-btn" class="btn-outline py-1 px-3 rounded-md text-sm">
+            <i class="fas fa-magic mr-1"></i> Suggest for ${phase.charAt(0).toUpperCase() + phase.slice(1)}
+        </button>
+    `;
+            phaseContainer.prepend(container);
+
+            document.getElementById(`suggest-${phase}-btn`).addEventListener('click', () => {
+                const description = document.getElementById(`business-idea-${phase}`).value.trim();
+                if (!description) {
+                    showToast('Please enter a business idea.', 'error');
+                    return;
+                }
+
+                showLoading(`Generating suggestions for ${phase} phase...`);
+
+                fetch('/api/suggest', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        business_description: description,
+                        phase: phase,
+                        session_id: currentSession
+                    })
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        hideLoading();
+
+                        const suggestion = data[phase];
+                        if (!suggestion || suggestion.error) {
+                            showToast(suggestion?.error || 'Suggestion failed.', 'error');
+                            return;
+                        }
+
+                        applySuggestionToPhase(phase, suggestion);
+                        showToast(`Suggestions applied to ${phase} phase!`, 'success');
+                    })
+                    .catch(err => {
+                        hideLoading();
+                        console.error(err);
+                        showToast('Failed to fetch suggestions.', 'error');
+                    });
+            });
+        }
+
+        function applySuggestionToPhase(phase, suggestion) {
+            console.log({
+                pestle: suggestion.pestle || [],
+                competitors: suggestion.competitors || [],
+                stakeholders: suggestion.stakeholders || [],
+                signals: suggestion.signals || []
+            });
+            switch (phase) {
+                case 'discover':
+                    formData.discover = {
+                        pestle: suggestion.pestle || [],
+                        competitors: suggestion.competitors || [],
+                        stakeholders: suggestion.stakeholders || [],
+                        signals: suggestion.signals || []
+                    };
+                    break;
+                case 'define':
+                    formData.define = {
+                        challenge: suggestion.challenge || '',
+                        assumptions: suggestion.assumptions || [],
+                        goalDefinition: suggestion.goalDefinition || ''
+                    };
+                    break;
+                case 'develop':
+                    formData.develop = {
+                        model: suggestion.model || '',
+                        scenarios: suggestion.scenarios || [],
+                        esgTags: suggestion.esgTags || [],
+                        riskLevel: suggestion.riskLevel || 'Medium'
+                    };
+                    selectedEsgTags = suggestion.esgTags || [];
+                    break;
+                case 'deliver':
+                    formData.deliver = {
+                        actions: suggestion.actions || [],
+                        owners: suggestion.owners || [],
+                        risks: suggestion.risks || [],
+                        feedbackSystem: suggestion.feedbackSystem || 'Monthly'
+                    };
+                    break;
+            }
+
+            renderFormData();
+        }
+
+        function showToast(message, type = 'info') {
+            toastMessage.textContent = message;
+
+            toast.className = 'toast';
+            toast.classList.add(`toast-${type}`);
+
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function addBackButtons() {
+            const backBtn = document.getElementById('back-previous-phase');
+            const phases = ['discover', 'define', 'develop', 'deliver'];
+
+            backBtn.addEventListener('click', () => {
+                const currentIndex = phases.indexOf(currentPhase);
+                if (currentIndex > 0) {
+                    currentPhase = phases[currentIndex - 1];
+                    updateProgressSteps();
+                    currentPhaseBadge.className = `phase-badge phase-badge-${currentPhase}`;
+                    currentPhaseBadge.textContent = currentPhase.charAt(0).toUpperCase() + currentPhase.slice(1);
+                    showPhase(currentPhase);
+                } else {
+                    showToast('You are already at the first phase.', 'info');
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark-mode');
+            }
+
+            ['discover', 'define', 'develop', 'deliver'].forEach(addSuggestionUI);
+            addBackButtons();
+            checkAuth();
+        });
+
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+            if (e.matches) {
+                document.documentElement.classList.add('dark-mode');
+            } else {
+                document.documentElement.classList.remove('dark-mode');
+            }
+        });
+    </script>
+</body>
+
+</html>
