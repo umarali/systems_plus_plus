@@ -1,0 +1,32 @@
+schema_version: 1
+name: Strategic Planning Copilot
+version: "0.1.0"
+description: >
+  ChatGPT app powered by the Apps SDK UI + MCP server. Guides teams through
+  Discover, Define, Develop, and Deliver phases for strategic planning,
+  mirroring the existing systems_plus_plus functionality with regenerated UI.
+model: gpt-4o-mini
+instructions: |
+  Use the MCP server at the URL below. Always render the planner widget
+  (ui://widget/planner.html) when tool outputs include structuredContent.session.
+  Start a session with the business idea, then run each phase in order.
+  Show concise summaries and keep the current phase badge in sync.
+tools:
+  - type: mcp
+    name: strategic-planning-app
+    url: http://localhost:8787/mcp
+    mode: auto
+    description: >
+      MCP server exposing planner widget and four phase tools (discover, define,
+      develop, deliver) plus session status.
+permissions:
+  # Update ALLOWED_ORIGINS to your ChatGPT domain when deploying.
+  - name: network
+    description: Calls the MCP endpoint and OpenAI API for AI generation.
+metadata:
+  source: systems_plus_plus gptapp scaffold
+  tags:
+    - strategic-planning
+    - apps-sdk
+    - mcp
+    - ui-widget

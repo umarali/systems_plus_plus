@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from models.session import Session
 from services.suggestion_service import SuggestionService
+from ta_asks_p.generate import generate_ai_content
 
 sessions_bp = Blueprint('sessions', __name__)
 
@@ -38,7 +39,12 @@ def suggest_factors():
     if session_id:
         Session.update_business_idea(session_id, business_description)
     
-    suggestions = SuggestionService.generate_suggestions(business_description, phase)
+    suggestions = SuggestionService.generate_suggestions(
+        business_description,
+        phase,
+        generate_ai_content.delay,
+        session_id=session_id,
+    )
     
     if phase != 'all':
         return jsonify({phase: suggestions[phase]})

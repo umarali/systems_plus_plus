@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Strategic Planning Copilot</title>
+    <style>
+      :root {
+        color: #0f172a;
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        background: #05070d;
+        --bg: #05070d;
+        --panel: #0c1321;
+        --panel-2: #0f172a;
+        --stroke: rgba(255, 255, 255, 0.08);
+        --muted: #94a3b8;
+        --text: #e2e8f0;
+        --accent: #22c55e;
+        --accent-2: #14b8a6;
+      }
+
+      body {
+        margin: 0;
+        padding: 16px;
+        background: radial-gradient(circle at 20% 20%, rgba(34, 197, 94, 0.08), transparent 35%),
+          radial-gradient(circle at 70% 0%, rgba(56, 189, 248, 0.12), transparent 40%),
+          var(--bg);
+        color: var(--text);
+      }
+
+      main {
+        max-width: 980px;
+        margin: 0 auto;
+        background: linear-gradient(160deg, rgba(17, 24, 39, 0.85), rgba(8, 47, 73, 0.9));
+        border: 1px solid var(--stroke);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        border-radius: 20px;
+        padding: 18px;
+      }
+
+      h2 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 10px;
+        font-size: 1.15rem;
+        color: var(--text);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: linear-gradient(120deg, rgba(34, 197, 94, 0.2), rgba(56, 189, 248, 0.2));
+        color: #6ee7b7;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--stroke);
+        border-radius: 14px;
+        padding: 14px;
+        margin-top: 12px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--stroke);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        font-size: 0.95rem;
+        box-sizing: border-box;
+        transition: border 120ms ease, background 120ms ease;
+      }
+
+      input:focus,
+      textarea:focus,
+      select:focus {
+        outline: none;
+        border-color: rgba(34, 197, 94, 0.4);
+        background: rgba(34, 197, 94, 0.06);
+      }
+
+      textarea {
+        min-height: 96px;
+        resize: vertical;
+      }
+
+      button {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        border: 1px solid rgba(34, 197, 94, 0.35);
+        border-radius: 10px;
+        color: #0b0c10;
+        font-weight: 700;
+        padding: 10px 14px;
+        cursor: pointer;
+        transition: transform 120ms ease, box-shadow 120ms ease;
+      }
+
+      button.secondary {
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        border: 1px solid var(--stroke);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      button:not(:disabled):hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px rgba(34, 197, 94, 0.15);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 12px;
+      }
+
+      .phase-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 4px;
+      }
+
+      .badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #cbd5e1;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .output {
+        white-space: pre-wrap;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--stroke);
+        padding: 12px;
+        border-radius: 10px;
+        margin-top: 8px;
+      }
+
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.15);
+      }
+
+      .subtle {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .pill-progress {
+        display: inline-flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .suggestions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 6px;
+      }
+
+      .chip {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--stroke);
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: background 120ms ease, border 120ms ease;
+      }
+
+      .chip:hover {
+        background: rgba(34, 197, 94, 0.12);
+        border-color: rgba(34, 197, 94, 0.5);
+      }
+
+      .inline-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .muted-input {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="toolbar">
+        <div>
+          <div class="pill">
+            <span class="status-dot"></span>
+            Strategic Planning Copilot
+          </div>
+          <div id="session-meta" class="subtle"></div>
+        </div>
+        <div class="pill-progress">
+          <div id="current-phase" class="badge">Phase: waiting</div>
+          <div id="phase-progress" class="badge">0 / 4 phases</div>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Create / Load Session</h2>
+        <form id="create-session" class="stack">
+          <div class="grid">
+            <label>
+              Business idea
+              <textarea
+                id="business-idea"
+                placeholder="e.g., AI copilot for strategic planning teams..."
+              ></textarea>
+            </label>
+            <label>
+              Owner (optional)
+              <input id="owner" placeholder="session owner" />
+            </label>
+          </div>
+          <div class="toolbar">
+            <div class="phase-row">
+              <label style="margin: 0">
+                Session ID
+                <input id="session-id" placeholder="auto after creation" />
+              </label>
+              <div class="inline-actions">
+                <button type="button" class="secondary" id="refresh-session">
+                  Refresh
+                </button>
+                <button type="button" class="secondary" id="prefill-session">
+                  Prefill fields
+                </button>
+              </div>
+            </div>
+            <button type="submit" id="start-session">Start session</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Capture phase inputs</h2>
+
+        <details open class="card">
+          <summary class="badge">Discover</summary>
+          <form data-phase="discover" class="stack phase-form">
+            <div class="grid">
+              <label>
+                PESTLE factors (comma or newline separated)
+                <textarea name="pestle"></textarea>
+              </label>
+              <label>
+                Competitors
+                <textarea name="competitors"></textarea>
+              </label>
+              <label>
+                Stakeholders
+                <textarea name="stakeholders"></textarea>
+              </label>
+              <label>
+                Signals
+                <textarea name="signals"></textarea>
+              </label>
+            </div>
+            <div class="inline-actions">
+              <button type="button" class="secondary" data-suggest="discover">
+                Suggest from idea
+              </button>
+              <button type="submit">Run Discover</button>
+            </div>
+            <div class="output" data-output="discover"></div>
+          </form>
+        </details>
+
+        <details class="card">
+          <summary class="badge">Define</summary>
+          <form data-phase="define" class="stack phase-form">
+            <div class="grid">
+              <label>
+                Core challenge
+                <textarea name="challenge"></textarea>
+              </label>
+              <label>
+                Key assumptions
+                <textarea name="assumptions"></textarea>
+              </label>
+              <label>
+                Goal definition
+                <textarea name="goalDefinition"></textarea>
+              </label>
+            </div>
+            <div class="inline-actions">
+              <button type="button" class="secondary" data-suggest="define">
+                Suggest from idea
+              </button>
+              <button type="submit">Run Define</button>
+            </div>
+            <div class="output" data-output="define"></div>
+          </form>
+        </details>
+
+        <details class="card">
+          <summary class="badge">Develop</summary>
+          <form data-phase="develop" class="stack phase-form">
+            <div class="grid">
+              <label>
+                Business model snapshot
+                <textarea name="model"></textarea>
+              </label>
+              <label>
+                Scenarios
+                <textarea name="scenarios"></textarea>
+              </label>
+              <label>
+                ESG tags
+                <textarea name="esgTags"></textarea>
+              </label>
+              <label>
+                Risk level
+                <input name="riskLevel" />
+              </label>
+            </div>
+            <div class="inline-actions">
+              <button type="button" class="secondary" data-suggest="develop">
+                Suggest from idea
+              </button>
+              <button type="submit">Run Develop</button>
+            </div>
+            <div class="output" data-output="develop"></div>
+          </form>
+        </details>
+
+        <details class="card">
+          <summary class="badge">Deliver</summary>
+          <form data-phase="deliver" class="stack phase-form">
+            <div class="grid">
+              <label>
+                Actions
+                <textarea name="actions"></textarea>
+              </label>
+              <label>
+                Owners
+                <textarea name="owners"></textarea>
+              </label>
+              <label>
+                Risks
+                <textarea name="risks"></textarea>
+              </label>
+              <label>
+                Feedback system
+                <textarea name="feedbackSystem"></textarea>
+              </label>
+            </div>
+            <div class="inline-actions">
+              <button type="button" class="secondary" data-suggest="deliver">
+                Suggest from idea
+              </button>
+              <button type="submit">Run Deliver</button>
+            </div>
+            <div class="output" data-output="deliver"></div>
+          </form>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>Outputs</h2>
+        <div id="outputs" class="stack"></div>
+      </section>
+    </main>
+
+    <script type="module">
+      const outputsEl = document.querySelector("#outputs");
+      const phaseOutputs = {
+        discover: document.querySelector('[data-output="discover"]'),
+        define: document.querySelector('[data-output="define"]'),
+        develop: document.querySelector('[data-output="develop"]'),
+        deliver: document.querySelector('[data-output="deliver"]'),
+      };
+
+      const phaseForms = document.querySelectorAll(".phase-form");
+      const createForm = document.querySelector("#create-session");
+      const businessIdeaEl = document.querySelector("#business-idea");
+      const ownerEl = document.querySelector("#owner");
+      const sessionIdEl = document.querySelector("#session-id");
+      const sessionMetaEl = document.querySelector("#session-meta");
+      const currentPhaseEl = document.querySelector("#current-phase");
+      const phaseProgressEl = document.querySelector("#phase-progress");
+      const refreshBtn = document.querySelector("#refresh-session");
+      const prefillBtn = document.querySelector("#prefill-session");
+      const startSessionBtn = document.querySelector("#start-session");
+
+      const state = {
+        session: window.openai?.toolOutput?.session ?? null,
+      };
+
+      const parseList = (value) =>
+        value
+          .split(/\\n|,/)
+          .map((item) => item.trim())
+          .filter(Boolean);
+
+      const applySession = (session) => {
+        state.session = session;
+        if (!session) return;
+
+        sessionIdEl.value = session.id;
+        businessIdeaEl.value = session.businessIdea ?? "";
+        sessionMetaEl.textContent = `Owner: ${session.owner} · Created ${new Date(
+          session.createdAt
+        ).toLocaleString()}`;
+        currentPhaseEl.textContent = `Phase: ${
+          session.currentPhase ?? "waiting"
+        }`;
+        const completed = phasesOrder.filter(
+          (p) => session.phases?.[p]?.output
+        ).length;
+        phaseProgressEl.textContent = `${completed} / 4 phases`;
+
+        Object.entries(phaseOutputs).forEach(([key, el]) => {
+          const phase = session.phases?.[key];
+          if (!phase) return;
+          el.textContent =
+            phase.output ??
+            "No AI output yet. Submit the phase to generate structured guidance.";
+        });
+
+        outputsEl.innerHTML = "";
+        phasesOrder.forEach((phase) => {
+          const phaseState = session.phases?.[phase];
+          const block = document.createElement("div");
+          block.className = "output";
+          block.innerHTML = `
+            <div class="badge" style="margin-bottom:6px">${phase}</div>
+            <div><strong>Inputs</strong><br/>${
+              phaseState?.inputs
+                ? JSON.stringify(phaseState.inputs, null, 2)
+                : "—"
+            }</div>
+            <div style="margin-top:6px"><strong>Output</strong><br/>${
+              phaseState?.output ?? "—"
+            }</div>
+          `;
+          outputsEl.appendChild(block);
+        });
+      };
+
+      const updateFromResponse = (response) => {
+        if (response?.structuredContent?.session) {
+          applySession(response.structuredContent.session);
+        }
+      };
+
+      const handleSetGlobals = (event) => {
+        const globals = event.detail?.globals;
+        if (globals?.toolOutput?.session) {
+          applySession(globals.toolOutput.session);
+        }
+      };
+
+      window.addEventListener("openai:set_globals", handleSetGlobals, {
+        passive: true,
+      });
+
+      const setBusy = (btn, busy) => {
+        if (!btn) return;
+        if (!btn.dataset.label) {
+          btn.dataset.label = btn.textContent.trim();
+        }
+        btn.disabled = busy;
+        btn.textContent = busy ? "Working…" : btn.dataset.label;
+      };
+
+      const callTool = async (name, payload, btn) => {
+        try {
+          setBusy(btn, true);
+          if (window.openai?.callTool) {
+            const response = await window.openai.callTool(name, payload);
+            updateFromResponse(response);
+            return;
+          }
+          console.warn("openai.callTool missing; running in preview mode");
+          alert(
+            "Local preview mode: tools are not wired because ChatGPT is not connected."
+          );
+        } catch (error) {
+          console.error(`Tool ${name} failed`, error);
+          alert(`Unable to run ${name}: ${error.message}`);
+        } finally {
+          setBusy(btn, false);
+        }
+      };
+
+      createForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const business_idea = businessIdeaEl.value.trim();
+        if (!business_idea) {
+          alert("Please provide a business idea to start the session.");
+          return;
+        }
+        await callTool(
+          "start_session",
+          {
+            business_idea,
+            owner: ownerEl.value.trim() || undefined,
+          },
+          startSessionBtn
+        );
+      });
+
+      refreshBtn.addEventListener("click", async () => {
+        if (!sessionIdEl.value.trim()) {
+          alert("Enter a session ID or start a session first.");
+          return;
+        }
+        await callTool(
+          "session_status",
+          { session_id: sessionIdEl.value.trim() },
+          refreshBtn
+        );
+      });
+
+      const phasesOrder = ["discover", "define", "develop", "deliver"];
+
+      const phaseParsers = {
+        discover: (form) => ({
+          business_idea: businessIdeaEl.value.trim(),
+          pestle: parseList(form.elements.pestle.value),
+          competitors: parseList(form.elements.competitors.value),
+          stakeholders: parseList(form.elements.stakeholders.value),
+          signals: parseList(form.elements.signals.value),
+        }),
+        define: (form) => ({
+          business_idea: businessIdeaEl.value.trim(),
+          challenge: form.elements.challenge.value.trim(),
+          assumptions: parseList(form.elements.assumptions.value),
+          goalDefinition: form.elements.goalDefinition.value.trim(),
+        }),
+        develop: (form) => ({
+          business_idea: businessIdeaEl.value.trim(),
+          model: form.elements.model.value.trim(),
+          scenarios: parseList(form.elements.scenarios.value),
+          esgTags: parseList(form.elements.esgTags.value),
+          riskLevel: form.elements.riskLevel.value.trim(),
+        }),
+        deliver: (form) => ({
+          business_idea: businessIdeaEl.value.trim(),
+          actions: parseList(form.elements.actions.value),
+          owners: parseList(form.elements.owners.value),
+          risks: parseList(form.elements.risks.value),
+          feedbackSystem: form.elements.feedbackSystem.value.trim(),
+        }),
+      };
+
+      phaseForms.forEach((form) => {
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          if (!state.session?.id) {
+            alert("Create a session first.");
+            return;
+          }
+          const phase = form.dataset.phase;
+          const payload = phaseParsers[phase](form);
+          await callTool(
+            `run_${phase}`,
+            {
+              ...payload,
+              session_id: state.session.id,
+            },
+            form.querySelector('button[type="submit"]')
+          );
+        });
+      });
+
+      const suggestButtons = document.querySelectorAll("[data-suggest]");
+
+      const seedLists = (idea) => {
+        if (!idea) return [];
+        const lower = idea.toLowerCase();
+        const keywords = [];
+        if (lower.includes("automation")) keywords.push("automation");
+        if (lower.includes("upwork")) keywords.push("freelance marketplace");
+        if (lower.includes("agency")) keywords.push("agencies");
+        if (lower.includes("ai")) keywords.push("ai copilot");
+        if (keywords.length === 0) keywords.push(idea.split(" ").slice(0, 3).join(" "));
+        return keywords;
+      };
+
+      const suggestByPhase = {
+        discover: (idea) => ({
+          pestle: [
+            "Regulation on gig platforms",
+            "Economic shifts in freelance rates",
+            "Platform policy changes",
+            "Tech: AI-first sourcing",
+          ],
+          competitors: ["Upwork", "Fiverr", "Contra"],
+          stakeholders: ["Freelancers", "Agencies", "Clients"],
+          signals: ["AI-based matching", "Quality verification demand"],
+        }),
+        define: (idea) => ({
+          challenge: "Reduce manual sourcing and proposal churn",
+          assumptions: ["Clients want faster shortlist", "Freelancers want premium gigs"],
+          goalDefinition: "Improve match quality and proposal velocity",
+        }),
+        develop: (idea) => ({
+          model: "Subscription + performance-based placements",
+          scenarios: ["Self-serve AI sourcing", "Managed concierge"],
+          esgTags: ["Fair work", "Data privacy"],
+          riskLevel: "Medium",
+        }),
+        deliver: (idea) => ({
+          actions: [
+            "Pilot with 10 agencies",
+            "Automate job parsing",
+            "Launch verification badges",
+          ],
+          owners: ["Product lead", "Data engineer", "Biz dev"],
+          risks: ["Platform policy changes", "Low activation"],
+          feedbackSystem: "Weekly cohort reviews + NPS",
+        }),
+      };
+
+      const applySuggestions = (phase) => {
+        const idea = businessIdeaEl.value.trim();
+        const seeds = seedLists(idea);
+        const preset = suggestByPhase[phase](idea);
+        const form = document.querySelector(`form[data-phase="${phase}"]`);
+        if (!form) return;
+
+        const apply = (name, value) => {
+          const field = form.elements[name];
+          if (!field) return;
+          if (Array.isArray(value)) {
+            field.value = value.join(", ");
+          } else {
+            field.value = value;
+          }
+        };
+
+        apply(
+          "pestle",
+          preset.pestle?.map((p) => `${p} (${seeds[0] ?? "core"})`)
+        );
+        apply("competitors", preset.competitors);
+        apply("stakeholders", preset.stakeholders);
+        apply("signals", preset.signals);
+        apply("challenge", preset.challenge);
+        apply("assumptions", preset.assumptions);
+        apply("goalDefinition", preset.goalDefinition);
+        apply("model", preset.model);
+        apply("scenarios", preset.scenarios);
+        apply("esgTags", preset.esgTags);
+        apply("riskLevel", preset.riskLevel);
+        apply("actions", preset.actions);
+        apply("owners", preset.owners);
+        apply("risks", preset.risks);
+        apply("feedbackSystem", preset.feedbackSystem);
+      };
+
+      suggestButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applySuggestions(btn.dataset.suggest);
+        });
+      });
+
+      prefillBtn.addEventListener("click", () => {
+        phasesOrder.forEach((phase) => applySuggestions(phase));
+      });
+
+      if (state.session) {
+        applySession(state.session);
+      }
+    </script>
+  </body>
+</html>

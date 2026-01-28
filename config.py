@@ -8,7 +8,7 @@ class Config:
     # Flask config
     SECRET_KEY = os.getenv('SECRET_KEY', os.urandom(24))
     DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
-    PORT = int(os.getenv('PORT', 5000))
+    PORT = int(os.getenv('PORT', 5050))
     
     # Database
     DATABASE_PATH = os.getenv('DATABASE_PATH', 'strategic_planner.db')
@@ -29,7 +29,7 @@ class Config:
     CELERY_TIMEZONE = 'UTC'
     
     # CORS
-    ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:5000")
+    ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:5050")
     
     # OpenAI
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")

@@ -2,10 +2,21 @@ import sqlite3
 from flask import current_app, g
 
 def get_db_connection():
-    """Create a database connection for the current request."""
-    if 'db' not in g:
-        g.db = sqlite3.connect(current_app.config['DATABASE_PATH'])
-        g.db.row_factory = sqlite3.Row
+    """Create a database connection for the current request.
+    
+    If a connection was closed earlier in the request, recreate it so downstream
+    calls don't blow up with 'Cannot operate on a closed database.'
+    """
+    if 'db' in g:
+        try:
+            g.db.execute("SELECT 1")
+            return g.db
+        except sqlite3.ProgrammingError:
+            # Connection was closed elsewhere; drop it so we can reopen.
+            g.pop('db', None)
+
+    g.db = sqlite3.connect(current_app.config['DATABASE_PATH'])
+    g.db.row_factory = sqlite3.Row
     return g.db
 
 def close_db(e=None):

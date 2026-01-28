@@ -51,7 +51,7 @@ def open_browser(port):
 
 if __name__ == '__main__':
     app, _ = create_app()
-    port = int(os.getenv('PORT', 5000))
+    port = int(os.getenv('PORT', 5050))
     debug = os.getenv('DEBUG', 'False').lower() == 'true'
     
     if not debug:

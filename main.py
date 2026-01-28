@@ -39,7 +39,7 @@ redis_client = redis.Redis.from_url(
 )
 
 CORS(app, resources={
-    r"/api/*": {"origins": os.getenv("ALLOWED_ORIGINS", "http://localhost:5000").split(",")},
+    r"/api/*": {"origins": os.getenv("ALLOWED_ORIGINS", "http://localhost:5050").split(",")},
 }, supports_credentials=True)
 
 openai.api_key = os.getenv("OPENAI_API_KEY")
@@ -806,11 +806,11 @@ def cleanup_expired_sessions():
     return f"Deleted {len(expired_sessions)} expired sessions"
 
 def open_browser():
-    port = int(os.getenv('PORT', 5000))
+    port = int(os.getenv('PORT', 5050))
     webbrowser.open(f'http://localhost:{port}')
 
 if __name__ == '__main__':
-    port = int(os.getenv('PORT', 5000))
+    port = int(os.getenv('PORT', 5050))
     debug = os.getenv('DEBUG', 'False').lower() == 'true'
     
     if not debug:

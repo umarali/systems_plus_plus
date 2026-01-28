@@ -284,7 +284,7 @@
                     </div>
                 </div>
 
-                <div id="define-phase" class="phase-content hidden">
+                <div id="define-phase" class="phase-content">
                     <div class="bg-secondary rounded-lg p-6 mb-8">
                         <h3 class="text-xl font-semibold mb-4">Define: Strategic Problem Framing</h3>
                         <p class="text-secondary mb-6">Define the core strategic challenge, document assumptions, and
@@ -344,7 +344,7 @@
                     </div>
                 </div>
 
-                <div id="develop-phase" class="phase-content hidden">
+                <div id="develop-phase" class="phase-content">
                     <div class="bg-secondary rounded-lg p-6 mb-8">
                         <h3 class="text-xl font-semibold mb-4">Develop: Strategic Options</h3>
                         <p class="text-secondary mb-6">Develop strategic options, model scenarios, and assess ESG
@@ -427,7 +427,7 @@
                     </div>
                 </div>
 
-                <div id="deliver-phase" class="phase-content hidden">
+                <div id="deliver-phase" class="phase-content">
                     <div class="bg-secondary rounded-lg p-6 mb-8">
                         <h3 class="text-xl font-semibold mb-4">Deliver: Implementation Planning</h3>
                         <p class="text-secondary mb-6">Create an implementation roadmap with clear actions, owners, and
@@ -671,11 +671,13 @@
         }
 
         function showPhase(phase) {
-            phaseContents.forEach(content => {
-                content.classList.add('hidden');
-            });
+            // Show all phases at once; just scroll to the requested phase for convenience.
+            phaseContents.forEach(content => content.classList.remove('hidden'));
 
-            document.getElementById(`${phase}-phase`).classList.remove('hidden');
+            const target = document.getElementById(`${phase}-phase`);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
 
             const textarea = document.getElementById(`business-idea-${phase}`);
             if (textarea && currentSession) {
